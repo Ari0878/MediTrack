@@ -1,0 +1,2453 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediTrack - Sistema de Medicamentos Inteligente</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    
+    <style>
+        /* ESTILOS PARA NUEVOS DASHBOARDS */
+        
+        /* Dashboard General */
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            color: white;
+            margin-bottom: 2rem;
+        }
+        
+        .dashboard-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+        
+        .welcome {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        /* Dashboard Adulto Mayor */
+        .senior-dashboard {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .medications-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .medication-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .medication-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .medication-card.pendiente {
+            border-color: #FF9800;
+        }
+        
+        .medication-card.tomado {
+            border-color: #4CAF50;
+            background: linear-gradient(to bottom, #f8fff8, white);
+        }
+        
+        .medication-card.omitido {
+            border-color: #F44336;
+            background: linear-gradient(to bottom, #fff8f8, white);
+        }
+        
+        .medication-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            gap: 1rem;
+        }
+        
+        .medication-image img {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            object-fit: cover;
+        }
+        
+        .medication-info {
+            flex: 1;
+        }
+        
+        .medication-info h3 {
+            margin: 0;
+            font-size: 1.3rem;
+            color: #333;
+        }
+        
+        .medication-time {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .medication-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .medication-status.pendiente {
+            background: #FFF3E0;
+            color: #F57C00;
+        }
+        
+        .medication-status.tomado {
+            background: #E8F5E8;
+            color: #2E7D32;
+        }
+        
+        .medication-status.omitido {
+            background: #FFEBEE;
+            color: #C62828;
+        }
+        
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+        
+        .medication-details {
+            margin-bottom: 1.5rem;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .detail-value {
+            color: #333;
+        }
+        
+        .medication-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-success {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-success:hover:not(:disabled) {
+            background: #45a049;
+        }
+        
+        .btn-warning {
+            background: #FF9800;
+            color: white;
+        }
+        
+        .btn-warning:hover:not(:disabled) {
+            background: #F57C00;
+        }
+        
+        .btn-danger {
+            background: #F44336;
+            color: white;
+        }
+        
+        .btn-danger:hover:not(:disabled) {
+            background: #da190b;
+        }
+        
+        .btn-primary {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #1976D2;
+        }
+        
+        .btn-info {
+            background: #00BCD4;
+            color: white;
+        }
+        
+        .btn-info:hover {
+            background: #0097A7;
+        }
+        
+        .senior-summary {
+            margin-top: 2rem;
+        }
+        
+        .summary-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .summary-card h3 {
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+        
+        .summary-stats {
+            display: flex;
+            justify-content: space-around;
+            gap: 2rem;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4CAF50;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-weight: 600;
+        }
+        
+        /* Dashboard Admin */
+        .admin-dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .admin-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stat-card.primary {
+            border-left: 5px solid #2196F3;
+        }
+        
+        .stat-card.success {
+            border-left: 5px solid #4CAF50;
+        }
+        
+        .stat-card.warning {
+            border-left: 5px solid #FF9800;
+        }
+        
+        .stat-card.info {
+            border-left: 5px solid #00BCD4;
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .stat-card.primary .stat-icon {
+            background: #E3F2FD;
+            color: #2196F3;
+        }
+        
+        .stat-card.success .stat-icon {
+            background: #E8F5E8;
+            color: #4CAF50;
+        }
+        
+        .stat-card.warning .stat-icon {
+            background: #FFF3E0;
+            color: #FF9800;
+        }
+        
+        .stat-card.info .stat-icon {
+            background: #E0F7FA;
+            color: #00BCD4;
+        }
+        
+        .stat-content h3 {
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .stat-content p {
+            margin: 0;
+            color: #666;
+            font-weight: 600;
+        }
+        
+        .admin-charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-container h3 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        
+        .chart-container canvas {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+        }
+        
+        .admin-users-section,
+        .admin-backups-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-header h3 {
+            margin: 0;
+            color: #333;
+            font-size: 1.5rem;
+        }
+        
+        .users-table-container {
+            overflow-x: auto;
+        }
+        
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .users-table th,
+        .users-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .users-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .badge.admin {
+            background: #FFEBEE;
+            color: #C62828;
+        }
+        
+        .badge.adulto {
+            background: #E8F5E8;
+            color: #2E7D32;
+        }
+        
+        .badge.medico {
+            background: #E3F2FD;
+            color: #1565C0;
+        }
+        
+        .badge.familiar {
+            background: #FFF3E0;
+            color: #F57C00;
+        }
+        
+        .progress-bar {
+            position: relative;
+            background: #f0f0f0;
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+        
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+        
+        .status-indicator.activo {
+            background: #4CAF50;
+        }
+        
+        .status-indicator.inactivo {
+            background: #F44336;
+        }
+        
+        .backup-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .restore-section {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+        
+        .restore-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-top: 1rem;
+        }
+        
+        .backups-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .backup-item {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 1px solid #e9ecef;
+        }
+        
+        .backup-info h4 {
+            margin: 0 0 1rem 0;
+            color: #333;
+        }
+        
+        .backup-info p {
+            margin: 0.5rem 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .backup-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .btn-sm {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.8rem;
+        }
+        
+        /* Notificaciones */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            max-width: 300px;
+        }
+        
+        .notification-success {
+            background: #4CAF50;
+        }
+        
+        .notification-error {
+            background: #F44336;
+        }
+        
+        .notification-warning {
+            background: #FF9800;
+        }
+        
+        .notification-info {
+            background: #2196F3;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-header h1 {
+                font-size: 2rem;
+            }
+            
+            .medications-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-charts-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .summary-stats {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+            
+            .backup-actions {
+                justify-content: center;
+            }
+            
+            .restore-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+        
+        /* DISEÑO MODERNO DEL DASHBOARD */
+        
+        /* Contenedor principal de estadísticas */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        /* Tarjetas de estadísticas modernas */
+        .stat-card-modern {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card-modern:nth-child(2) {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .stat-card-modern:nth-child(3) {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .stat-card-modern:nth-child(4) {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        
+        .stat-card-modern::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+            pointer-events: none;
+        }
+        
+        .stat-card-modern:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Wrapper para iconos */
+        .stat-icon-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+        
+        /* Iconos de estadísticas */
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-icon--users {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+        
+        .stat-icon--medications {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+        
+        .stat-icon--completed {
+            background: rgba(76, 175, 80, 0.3);
+            color: #fff;
+        }
+        
+        .stat-icon--pending {
+            background: rgba(255, 193, 7, 0.3);
+            color: #fff;
+        }
+        
+        /* Contenido de estadísticas */
+        .stat-card-modern .stat-content {
+            text-align: center;
+            color: #fff;
+        }
+        
+        .stat-card-modern .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-card-modern .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-card-modern .stat-change {
+            font-size: 0.8rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            display: inline-block;
+        }
+        
+        /* Header del dashboard */
+        .dashboard-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .dashboard-subtitle {
+            color: #7f8c8d;
+            font-size: 1rem;
+            margin: 0;
+        }
+        
+        /* Sección de medicamentos */
+        .section-header {
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .section-icon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.5rem;
+            border-radius: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .section-subtitle {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+        
+        /* Lista de medicamentos moderna */
+        .medication-list-modern {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        }
+        
+        /* Tarjetas de medicamentos modernas */
+        .medicine-card-modern {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+        
+        .medicine-card-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            border-color: #667eea;
+        }
+        
+        .medicine-card-modern.urgent {
+            border-color: #ff6b6b;
+            box-shadow: 0 4px 20px rgba(255, 107, 107, 0.15);
+        }
+        
+        .medicine-card-modern.past {
+            opacity: 0.7;
+            border-color: #e0e0e0;
+        }
+        
+        /* Header de la tarjeta de medicamento */
+        .medicine-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .medicine-time {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .time-text {
+            font-size: 1.1rem;
+        }
+        
+        .medicine-status {
+            display: flex;
+            align-items: center;
+        }
+        
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-badge.upcoming {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .status-badge.past {
+            background: #6c757d;
+            color: white;
+        }
+        
+        /* Cuerpo de la tarjeta de medicamento */
+        .medicine-body {
+            padding: 1.5rem;
+        }
+        
+        .medicine-info {
+            margin-bottom: 1rem;
+        }
+        
+        .medicine-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .medicine-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .medicine-dose, .medicine-instructions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .dose-text, .instructions-text {
+            color: #6c757d;
+        }
+        
+        /* Acciones de medicamento */
+        .medicine-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn-action {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .btn-take {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+        
+        .btn-take:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+        
+        .btn-snooze {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            color: white;
+        }
+        
+        .btn-skip {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+        }
+        
+        .btn-disabled {
+            background: #e9ecef;
+            color: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .btn-text {
+            font-size: 0.85rem;
+        }
+        
+        /* Responsive para medicamentos */
+        @media (max-width: 768px) {
+            .medication-list-modern {
+                grid-template-columns: 1fr;
+            }
+            
+            .medicine-card-modern {
+                margin-bottom: 1rem;
+            }
+            
+            .medicine-actions {
+                flex-direction: column;
+            }
+            
+            .btn-action {
+                justify-content: center;
+            }
+        }
+        
+        /* Dashboard Principal - Mejor Espaciado */
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .dashboard-header {
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+        
+        .dashboard-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 3rem;
+        }
+        
+        .dashboard-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border: 1px solid #f0f0f0;
+        }
+        
+        .dashboard-section:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.12);
+            border-color: #667eea;
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f8f9fa;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0;
+        }
+        
+        .section-subtitle {
+            color: #6c757d;
+            font-size: 1rem;
+            margin: 0;
+            opacity: 0.8;
+        }
+        
+        /* Dashboard Admin Específico */
+        .admin-dashboard {
+            display: grid;
+            gap: 3rem;
+            padding: 0;
+        }
+        
+        .admin-section {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .admin-section:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+        }
+        
+        .users-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+        
+        .user-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .user-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+        
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .user-info {
+            flex: 1;
+        }
+        
+        .user-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.3rem;
+        }
+        
+        .user-email {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-bottom: 0.5rem;
+        }
+        
+        .user-role-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .user-role-badge.admin {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .user-role-badge.adulto {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+        
+        .user-role-badge.medico {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            color: white;
+        }
+        
+        .user-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-action {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.5rem 0.8rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-edit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-delete {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-item:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .activity-list {
+            display: grid;
+            gap: 1rem;
+        }
+        
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+        
+        .activity-item:hover {
+            transform: translateX(5px);
+            border-left-color: #764ba2;
+        }
+        
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        
+        .activity-content {
+            flex: 1;
+        }
+        
+        .activity-text {
+            font-size: 0.9rem;
+            color: #2c3e50;
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+        }
+        
+        .activity-time {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+        
+        /* Dashboard Adulto Mayor - Mejor Espaciado */
+        .medications-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .medication-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border: 2px solid #f0f0f0;
+        }
+        
+        .medication-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            border-color: #667eea;
+        }
+        
+        .medication-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f8f9fa;
+        }
+        
+        .medication-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0;
+        }
+        
+        .medication-time {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .medication-body {
+            display: grid;
+            gap: 1rem;
+        }
+        
+        .medication-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .medication-dose, .medication-instructions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        
+        .medication-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .btn-take {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+        
+        .btn-snooze {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            color: white;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .chart-item {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 2px solid #f0f0f0;
+            transition: all 0.3s ease;
+        }
+        
+        .chart-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            border-color: #667eea;
+        }
+        
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+        
+        .chart-placeholder {
+            height: 200px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+        }
+        
+        .backup-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .backup-item {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 2px solid #f0f0f0;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .backup-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            border-color: #667eea;
+        }
+        
+        .backup-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .backup-info {
+            flex: 1;
+        }
+        
+        .backup-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .backup-description {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-bottom: 1rem;
+        }
+        
+        .backup-actions {
+            margin-top: 2rem;
+            text-align: center;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+        
+        .notifications-list {
+            display: grid;
+            gap: 1rem;
+        }
+        
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 16px;
+            border: 2px solid #f0f0f0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .notification-item:hover {
+            transform: translateX(5px);
+            border-color: #667eea;
+        }
+        
+        .notification-urgent {
+            border-left: 4px solid #dc3545;
+        }
+        
+        .notification-info {
+            border-left: 4px solid #17a2b8;
+        }
+        
+        .notification-success {
+            border-left: 4px solid #28a745;
+        }
+        
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            flex-shrink: 0;
+        }
+        
+        .notification-content {
+            flex: 1;
+        }
+        
+        .notification-text {
+            font-size: 0.9rem;
+            color: #2c3e50;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .notification-time {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+        
+        .notification-dismiss {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: #6c757d;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        
+        .notification-dismiss:hover {
+            background: #f8f9fa;
+            color: #dc3545;
+        }
+        
+        .stat-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 16px;
+            border: 2px solid #f0f0f0;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            border-color: #667eea;
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .stat-content {
+            flex: 1;
+        }
+        
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 0.3rem;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        /* Estado de carga */
+        .loading-state {
+            text-align: center;
+            padding: 3rem;
+            color: #7f8c8d;
+        }
+        
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .stat-card-modern {
+                padding: 1rem;
+            }
+            
+            .stat-value {
+                font-size: 2rem;
+            }
+            
+            .dashboard-title {
+                font-size: 1.5rem;
+            }
+        }
+        
+        /* Estilos para distinguir dashboards */
+        .user-info-banner {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        
+        .admin-header .user-info-banner {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .admin-avatar {
+            background: rgba(255,255,255,0.3);
+            box-shadow: 0 0 20px rgba(255,255,255,0.5);
+        }
+        
+        .user-icon {
+            font-size: 40px;
+            color: white;
+        }
+        
+        .user-details {
+            flex: 1;
+            color: white;
+        }
+        
+        .user-name {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 0 0.5rem 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .user-role-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(255,255,255,0.25);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            backdrop-filter: blur(10px);
+        }
+        
+        .admin-role {
+            background: rgba(255,255,255,0.35);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .user-email {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin: 0;
+        }
+        
+        .dashboard-title-section {
+            text-align: center;
+            padding: 1.5rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+        
+        .dashboard-title-section h2 {
+            font-size: 1.8rem;
+            margin: 0 0 0.5rem 0;
+            color: #333;
+        }
+        
+        .dashboard-title-section .subtitle {
+            color: #666;
+            margin: 0;
+            font-size: 1rem;
+        }
+        
+        /* Estilos diferenciados para dashboards */
+        .senior-dashboard {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .admin-dashboard {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        /* Tarjetas de medicamentos mejoradas */
+        .medications-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .medication-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .medication-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+        
+        /* Estadísticas admin mejoradas */
+        .admin-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .stat-card.primary .stat-icon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .stat-card.success .stat-icon {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            color: white;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0;
+            color: #333;
+        }
+        
+        .stat-label {
+            color: #666;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Loading Screen -->
+        <div id="loading-screen" class="loading-screen">
+            <div class="loader"></div>
+            <p>Cargando MediTrack...</p>
+        </div>
+
+        <!-- Login / Register Page -->
+        <div id="login-page" class="page-container hidden">
+            <div class="login-wrapper">
+                <div class="login-card">
+                    <div class="login-header">
+                        <span class="material-icons app-logo-icon">medication</span>
+                        <h1>MediTrack</h1>
+                        <p>Sistema de Medicamentos Inteligente</p>
+                    </div>
+
+                    <div class="auth-tabs">
+                        <button class="auth-tab active" id="tab-login" onclick="UI.switchAuthTab('login')">
+                            <span class="material-icons">login</span> Iniciar Sesion
+                        </button>
+                        <button class="auth-tab" id="tab-register" onclick="UI.switchAuthTab('register')">
+                            <span class="material-icons">person_add</span> Registrarse
+                        </button>
+                    </div>
+
+                    <!-- Formulario Login -->
+                    <form id="login-form" class="login-form auth-panel" data-panel="login">
+                        <div class="form-group">
+                            <label for="email"><span class="material-icons form-icon">email</span> Correo Electronico</label>
+                            <input type="email" id="email" name="email" placeholder="tu_correo@ejemplo.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password"><span class="material-icons form-icon">lock</span> Contrasena</label>
+                            <div class="input-password-wrapper">
+                                <input type="password" id="password" name="password" placeholder="Tu contrasena" required>
+                                <button type="button" class="toggle-password" onclick="UI.togglePassword('password', this)">
+                                    <span class="material-icons">visibility</span>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <span class="material-icons">login</span> Iniciar Sesion
+                        </button>
+                    </form>
+
+                    <!-- Formulario Registro -->
+                    <form id="register-form" class="login-form auth-panel hidden" data-panel="register">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="reg-nombre"><span class="material-icons form-icon">badge</span> Nombre</label>
+                                <input type="text" id="reg-nombre" placeholder="Tu nombre" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="reg-apellido"><span class="material-icons form-icon">badge</span> Apellido</label>
+                                <input type="text" id="reg-apellido" placeholder="Tu apellido" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-email"><span class="material-icons form-icon">email</span> Correo Electronico</label>
+                            <input type="email" id="reg-email" placeholder="tu_correo@ejemplo.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-telefono"><span class="material-icons form-icon">phone</span> Telefono (opcional)</label>
+                            <input type="tel" id="reg-telefono" placeholder="+52 000 000 0000">
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-rol"><span class="material-icons form-icon">group</span> Rol</label>
+                            <select id="reg-rol" required>
+                                <option value="adulto">Adulto (Paciente)</option>
+                                <option value="familiar">Familiar / Cuidador</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-password"><span class="material-icons form-icon">lock</span> Contrasena</label>
+                            <div class="input-password-wrapper">
+                                <input type="password" id="reg-password" placeholder="Min. 8 caracteres, letra y numero" required>
+                                <button type="button" class="toggle-password" onclick="UI.togglePassword('reg-password', this)">
+                                    <span class="material-icons">visibility</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-password2"><span class="material-icons form-icon">lock_reset</span> Confirmar Contrasena</label>
+                            <div class="input-password-wrapper">
+                                <input type="password" id="reg-password2" placeholder="Repite tu contrasena" required>
+                                <button type="button" class="toggle-password" onclick="UI.togglePassword('reg-password2', this)">
+                                    <span class="material-icons">visibility</span>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <span class="material-icons">person_add</span> Crear Cuenta
+                        </button>
+                    </form>
+
+                    <div id="login-error" class="alert alert-error hidden"></div>
+                    <div id="register-error" class="alert alert-error hidden"></div>
+                    <div id="register-success" class="alert alert-success hidden"></div>
+
+                    <div class="login-footer">
+                        <p class="demo-info">
+                            <span class="material-icons" style="font-size:14px;vertical-align:middle;">info</span>
+                            <strong>Credenciales de Prueba:</strong><br>
+                            Admin: admin@meditrack.com / Admin123<br>
+                            Usuario: roberto@test.com / Test1234
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main App -->
+        <div id="main-app" class="main-app hidden">
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <span class="material-icons sidebar-logo-icon">medication</span>
+                    <h2>MediTrack</h2>
+                </div>
+                <nav class="sidebar-nav">
+                    <a href="#dashboard" class="nav-link active" data-page="dashboard">
+                        <span class="material-icons">dashboard</span> Dashboard
+                    </a>
+                    <a href="#medications" class="nav-link" data-page="medications">
+                        <span class="material-icons">medication</span> Medicinas
+                    </a>
+                    <a href="#users" class="nav-link nav-admin-only hidden" data-page="users">
+                        <span class="material-icons">group</span> Usuarios
+                    </a>
+                    <a href="#logs" class="nav-link" data-page="logs">
+                        <span class="material-icons">assignment</span> Registro
+                    </a>
+                    <a href="#notifications" class="nav-link" data-page="notifications">
+                        <span class="material-icons">notifications</span> Notificaciones
+                    </a>
+                </nav>
+                <div class="sidebar-footer">
+                    <div class="user-info">
+                        <div class="user-avatar">
+                            <span class="material-icons">account_circle</span>
+                        </div>
+                        <div>
+                            <div id="user-name" class="user-name">Usuario</div>
+                            <div id="user-role" class="user-role">Rol</div>
+                        </div>
+                    </div>
+                    <button id="logout-btn" class="btn btn-secondary btn-block">
+                        <span class="material-icons">logout</span> Cerrar Sesion
+                    </button>
+                </div>
+            </aside>
+
+            <div class="main-column">
+            <header class="main-header">
+                <div class="header-left">
+                    <button class="sidebar-toggle"><span class="material-icons">menu</span></button>
+                    <h1 id="page-title">Dashboard</h1>
+                </div>
+                <nav class="header-top-nav" aria-label="Accesos rápidos">
+                    <button type="button" class="header-top-link nav-admin-only hidden" data-page="backups" title="Respaldos y restauración">
+                        <span class="material-icons">cloud_download</span>
+                        Respaldos
+                    </button>
+                    <button type="button" class="header-top-link header-top-link--accent" data-page="reminders-test" title="Probar WhatsApp/SMS desde notificaciones">
+                        <span class="material-icons">science</span>
+                        Prueba recordatorios
+                    </button>
+                </nav>
+                <div class="header-right">
+                    <input type="search" id="search-input" class="search-input" placeholder="Buscar...">
+                    <div class="notification-bell">
+                        <button id="notif-btn" class="notification-btn">
+                            <span class="material-icons">notifications</span>
+                            <span id="notif-count" class="notification-badge hidden">0</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <!-- Dashboard -->
+                <div id="dashboard-page" class="page hidden">
+                    <div class="page-header">
+                        <h2 class="dashboard-title">🏥 Panel de Control</h2>
+                        <p class="dashboard-subtitle">Sistema Integral de Gestión de Medicamentos</p>
+                    </div>
+                    
+                    <div class="stats-container">
+                        <div class="stat-card-modern">
+                            <div class="stat-icon-wrapper">
+                                <div class="stat-icon stat-icon--users">
+                                    <span class="material-icons">groups</span>
+                                </div>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="stat-users">0</div>
+                                <div class="stat-label">Usuarios Activos</div>
+                                <div class="stat-change">+12% este mes</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card-modern">
+                            <div class="stat-icon-wrapper">
+                                <div class="stat-icon stat-icon--medications">
+                                    <span class="material-icons">medication</span>
+                                </div>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="stat-medications">0</div>
+                                <div class="stat-label">Medicamentos</div>
+                                <div class="stat-change">+5 esta semana</div>
+                            </div>
+                        </div>
+                        
+                        <div class="dashboard-content">
+                            <!-- Dashboard Admin Específico -->
+                            <div id="admin-dashboard-container" class="admin-dashboard">
+                                <!-- Contenedor para gestión de usuarios -->
+                                <div id="admin-users-list"></div>
+                                
+                                <!-- Contenedor para estadísticas del sistema -->
+                                <div id="admin-stats-container"></div>
+                                
+                                <!-- Contenedor para actividad reciente -->
+                                <div id="admin-activity"></div>
+                            </div>
+                            
+                            <!-- Dashboard Adulto Mayor Específico -->
+                            <div id="senior-dashboard-container" class="senior-dashboard">
+                                <!-- Contenedor para medicamentos del día -->
+                                <div id="senior-medications"></div>
+                                
+                                <!-- Contenedor para gráficos de cumplimiento -->
+                                <div id="senior-charts"></div>
+                                
+                                <!-- Contenedor para sistema de respaldos -->
+                                <div id="senior-backups"></div>
+                                
+                                <!-- Contenedor para notificaciones -->
+                                <div id="senior-notifications"></div>
+                                
+                                <!-- Contenedor para estadísticas personales -->
+                                <div id="senior-stats"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card-modern">
+                            <div class="stat-icon-wrapper">
+                                <div class="stat-icon stat-icon--completed">
+                                    <span class="material-icons">task_alt</span>
+                                </div>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="stat-completed">0</div>
+                                <div class="stat-label">Tomas Completadas</div>
+                                <div class="stat-change">Hoy</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card-modern">
+                            <div class="stat-icon-wrapper">
+                                <div class="stat-icon stat-icon--pending">
+                                    <span class="material-icons">pending_actions</span>
+                                </div>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="stat-pending">0</div>
+                                <div class="stat-label">Pendientes</div>
+                                <div class="stat-change">Próximas</div>
+                            </div>
+                            </div>
+                        </div>
+                        <div class="card-panel">
+                            <h3>Estado del Sistema</h3>
+                            <p class="text-muted-small">Información general y estado del servidor</p>
+                            <div class="system-status">
+                                <div class="status-item">
+                                    <span class="status-indicator status-indicator--success"></span>
+                                    <span class="status-text">Base de Datos: Conectada</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="status-indicator status-indicator--info"></span>
+                                    <span class="status-text">Servidor: Activo</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="status-indicator status-indicator--warning"></span>
+                                    <span class="status-text">Último Respaldo: Hoy</span>
+                                </div>
+                            </div>
+                        </div>
+                    <div class="recent-section dashboard-charts">
+                        <div class="chart-panel">
+                            <h3>Cumplimiento y tendencia</h3>
+                            <p class="chart-caption">Barras = % cumplimiento diario • Línea = regresión lineal (sin Twilio).</p>
+                            <canvas id="chart-cumplimiento" height="120" aria-label="Gráfica de cumplimiento"></canvas>
+                        </div>
+                    </div>
+                    <div class="recent-section">
+                        <div class="section-header">
+                            <h3 class="section-title">
+                                <span class="material-icons section-icon">medication</span>
+                                Próximas Tomas
+                            </h3>
+                            <p class="section-subtitle">Medicamentos programados para hoy</p>
+                        </div>
+                        <div id="upcoming-medications" class="medication-list-modern">
+                            <div class="loading-state">
+                                <div class="loading-spinner"></div>
+                                <p>Cargando medicamentos...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Respaldos (admin) -->
+                <div id="backups-page" class="page hidden">
+                    <div class="page-header">
+                        <h2>Respaldos y restauración</h2>
+                        <p>Completo, incremental o diferencial. Formatos JSON, SQL, Excel o PDF. Restaura solo desde JSON exportado aquí.</p>
+                    </div>
+                    <div class="backup-toolbar card-panel">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="backup-mode">Tipo</label>
+                                <select id="backup-mode" class="form-control">
+                                    <option value="full">Completo</option>
+                                    <option value="incremental">Incremental (desde último incremental)</option>
+                                    <option value="differential">Diferencial (desde último completo)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="backup-format">Formato de archivo</label>
+                                <select id="backup-format" class="form-control">
+                                    <option value="json">JSON</option>
+                                    <option value="sql">SQL</option>
+                                    <option value="xlsx">Excel</option>
+                                    <option value="pdf">PDF</option>
+                                </select>
+                            </div>
+                            <div class="form-group form-actions-inline">
+                                <button type="button" id="btn-generate-backup" class="btn btn-primary">
+                                    <span class="material-icons">save_alt</span> Generar archivo
+                                </button>
+                                <button type="button" id="btn-refresh-backups" class="btn btn-secondary">
+                                    <span class="material-icons">refresh</span> Actualizar lista
+                                </button>
+                            </div>
+                        </div>
+                        <p id="backup-state-line" class="text-muted-small"></p>
+                    </div>
+                    <div class="recent-section">
+                        <h3>Archivos en carpeta backups</h3>
+                        <div id="backup-list" class="backup-list-container">
+                            <p class="empty-state">Carga la lista desde el servidor</p>
+                        </div>
+                    </div>
+                    <div class="recent-section restore-section card-panel">
+                        <h3>Restaurar desde JSON</h3>
+                        <p class="text-muted-small">Selecciona un .json generado por MediTrack. Opcional: vaciar colecciones antes de importar.</p>
+                        <input type="file" id="restore-file" accept=".json,application/json" class="form-control">
+                        <label class="checkbox-label" style="margin-top:10px;display:block;">
+                            <input type="checkbox" id="restore-replace">
+                            Reemplazar datos en cada colección (borra colección antes de insertar).
+                        </label>
+                        <button type="button" id="btn-restore-backup" class="btn btn-primary" style="margin-top:14px;">
+                            <span class="material-icons">restore</span> Restaurar respaldo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recordatorios de prueba -->
+                <div id="reminders-test-page" class="page hidden">
+                    <header class="page-hero tests-hero">
+                        <div class="page-hero-text">
+                            <h2>Prueba de recordatorios</h2>
+                            <p>Envía un recordatorio igual al automático del sistema (notificación in‑app con enlaces WhatsApp/SMS donde aplique).</p>
+                        </div>
+                    </header>
+                    <div class="card-panel test-reminder-card">
+                        <form id="test-reminder-form" class="test-reminder-form">
+                            <div id="test-reminder-paciente-wrap" class="form-group hidden">
+                                <label for="test-reminder-adulto">Paciente</label>
+                                <select id="test-reminder-adulto" class="form-control med-input-alt"></select>
+                                <small class="text-muted-small">Solo muestra personas que puedes usar según tu rol.</small>
+                            </div>
+                            <div class="test-reminder-grid">
+                                <div class="form-group">
+                                    <label for="test-reminder-med">Nombre del medicamento</label>
+                                    <input type="text" id="test-reminder-med" class="form-control med-input-alt" value="Paracetamol de prueba" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="test-reminder-dosis">Dosis (opcional)</label>
+                                    <input type="text" id="test-reminder-dosis" class="form-control med-input-alt" placeholder="Ej. 500 mg">
+                                </div>
+                                <div class="form-group">
+                                    <label for="test-reminder-hour">Hora que mostrará el mensaje</label>
+                                    <input type="time" id="test-reminder-hour" class="form-control med-input-alt" step="60" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-pill btn-glow">
+                                <span class="material-icons">send</span> Enviar recordatorio de prueba
+                            </button>
+                            <p id="test-reminder-feedback" class="test-reminder-feedback hidden" aria-live="polite"></p>
+                        </form>
+                    </div>
+                    <div class="recent-section">
+                        <h3>Dónde ver el resultado</h3>
+                        <p class="text-muted-small">Revisa <strong>Notificaciones</strong> en la barra lateral. Si el usuario tiene teléfono configurado aparecerán enlaces WhatsApp/SMS como en los recordatorios reales.</p>
+                    </div>
+                </div>
+
+                <!-- Medications -->
+                <div id="medications-page" class="page hidden">
+                    <header class="page-hero meds-hero">
+                        <div class="page-hero-text">
+                            <h2>Medicinas</h2>
+                            <p>Define forma, dosis y un horario por cada toma del día usando el selector de hora.</p>
+                        </div>
+                        <button id="add-medication-btn" type="button" class="btn btn-primary btn-pill btn-glow">
+                            <span class="material-icons">add</span> Nueva medicina
+                        </button>
+                    </header>
+                    <div id="medications-container" class="medications-container">
+                        <p class="empty-state">Cargando medicinas...</p>
+                    </div>
+                    <div id="medication-modal" class="modal med-modal-shell hidden">
+                        <div class="modal-content med-modal-card">
+                            <div class="med-modal-top">
+                                <div class="med-modal-title-block">
+                                    <span class="material-icons med-modal-badge">medication</span>
+                                    <div>
+                                        <h3 id="modal-title">Nueva medicina</h3>
+                                        <p id="modal-subtitle" class="med-modal-sub">Completa los datos del tratamiento</p>
+                                    </div>
+                                </div>
+                                <button type="button" class="modal-close med-modal-close" aria-label="Cerrar">
+                                    <span class="material-icons">close</span>
+                                </button>
+                            </div>
+                            <form id="medication-form" class="form med-form">
+                                <div class="med-form-grid">
+                                    <div class="med-form-panel med-form-panel--span">
+                                        <label for="med-name" class="med-label">Nombre</label>
+                                        <input type="text" id="med-name" class="med-input" placeholder="Ej. Losartán" required>
+                                    </div>
+                                    <div class="med-form-panel">
+                                        <label for="med-form" class="med-label">Forma farmacéutica</label>
+                                        <select id="med-form" class="med-input" required>
+                                            <option value="">Selecciona</option>
+                                            <option value="tableta">Tableta</option>
+                                            <option value="capsula">Cápsula</option>
+                                            <option value="jarabe">Jarabe</option>
+                                            <option value="inyeccion">Inyección</option>
+                                        </select>
+                                    </div>
+                                    <div class="med-form-panel">
+                                        <label for="med-dose" class="med-label">Dosis</label>
+                                        <input type="text" id="med-dose" class="med-input" placeholder="Ej. 50 mg" required>
+                                    </div>
+                                    <div class="med-form-panel med-form-panel--span">
+                                        <label for="med-frequency" class="med-label">Frecuencia</label>
+                                        <select id="med-frequency" class="med-input" required>
+                                            <option value="">Selecciona frecuencia</option>
+                                            <option value="cada_hora">Cada hora</option>
+                                            <option value="cada_2h">Cada 2 horas</option>
+                                            <option value="cada_4h">Cada 4 horas</option>
+                                            <option value="cada_6h">Cada 6 horas</option>
+                                            <option value="cada_12h">Cada 12 horas</option>
+                                            <option value="cada_24h">Cada 24 horas</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="med-form-panel med-form-panel--schedule">
+                                    <div class="med-panel-head">
+                                        <span class="material-icons">schedule</span>
+                                        <div>
+                                            <h4 class="med-panel-title">Horarios de toma</h4>
+                                            <p class="med-hint">Elige la hora con el reloj. Usa <strong>Agregar horario</strong> para más tomas en el día.</p>
+                                        </div>
+                                    </div>
+                                    <div id="med-schedule-slots" class="schedule-slots" aria-live="polite"></div>
+                                    <button type="button" id="btn-add-schedule-slot" class="btn btn-dashed-add">
+                                        <span class="material-icons">add_circle</span>
+                                        Agregar otro horario
+                                    </button>
+                                </div>
+
+                                <div class="med-form-grid med-form-grid--2">
+                                    <div class="med-form-panel">
+                                        <label for="med-start-date" class="med-label">Inicio del tratamiento</label>
+                                        <input type="date" id="med-start-date" class="med-input" required>
+                                    </div>
+                                    <div class="med-form-panel med-form-panel--span">
+                                        <label for="med-notes" class="med-label">Indicaciones (opcional)</label>
+                                        <textarea id="med-notes" class="med-input med-textarea" rows="3" placeholder="Ej. Con alimentos, en ayunas…"></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="med-form-actions">
+                                    <button type="button" class="btn btn-secondary btn-pill modal-close-btn">
+                                        <span class="material-icons">close</span> Cancelar
+                                    </button>
+                                    <button type="submit" class="btn btn-primary btn-pill btn-glow">
+                                        <span class="material-icons">save</span> Guardar
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users (solo admin) -->
+                <div id="users-page" class="page hidden">
+                    <div class="page-header">
+                        <h2><span class="material-icons" style="vertical-align:middle;margin-right:6px;">admin_panel_settings</span>Gestion de Usuarios</h2>
+                        <button id="add-user-btn" class="btn btn-primary">
+                            <span class="material-icons">person_add</span> Agregar Usuario
+                        </button>
+                    </div>
+                    <div class="filter-section" style="margin-bottom:20px;">
+                        <label for="user-role-filter" style="margin-right:10px;font-weight:500;">Filtrar por Rol:</label>
+                        <select id="user-role-filter" style="padding:8px 12px;border-radius:4px;border:1px solid #ccc;font-size:14px;">
+                            <option value="">Todos los usuarios</option>
+                            <option value="adulto">Adultos</option>
+                            <option value="medico">Médicos</option>
+                            <option value="familiar">Familiares</option>
+                            <option value="admin">Administradores</option>
+                        </select>
+                    </div>
+                    <div id="users-container" class="users-container">
+                        <p class="empty-state">Cargando usuarios...</p>
+                    </div>
+                    <!-- Modal usuario -->
+                    <div id="user-modal" class="modal hidden">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h3 id="user-modal-title">Agregar Usuario</h3>
+                                <button class="modal-close user-modal-close"><span class="material-icons">close</span></button>
+                            </div>
+                            <form id="user-form" class="form">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="user-nombre">Nombre</label>
+                                        <input type="text" id="user-nombre" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="user-apellido">Apellido</label>
+                                        <input type="text" id="user-apellido" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="user-email">Correo Electronico</label>
+                                    <input type="email" id="user-email" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="user-telefono">Telefono (opcional)</label>
+                                    <input type="tel" id="user-telefono" placeholder="+52 000 000 0000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="user-rol">Rol</label>
+                                    <select id="user-rol" required>
+                                        <option value="adulto">Adulto (Paciente)</option>
+                                        <option value="familiar">Familiar / Cuidador</option>
+                                        <option value="medico">Medico</option>
+                                        <option value="admin">Administrador</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" id="user-password-group">
+                                    <label for="user-password">Contrasena <small class="text-muted">(dejar vacio para no cambiar)</small></label>
+                                    <div class="input-password-wrapper">
+                                        <input type="password" id="user-password" placeholder="Min. 8 caracteres, letra y numero">
+                                        <button type="button" class="toggle-password" onclick="UI.togglePassword('user-password', this)">
+                                            <span class="material-icons">visibility</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="user-activo" checked>
+                                        <span>Usuario Activo</span>
+                                    </label>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary">
+                                        <span class="material-icons">save</span> Guardar Usuario
+                                    </button>
+                                    <button type="button" class="btn btn-secondary user-modal-close-btn">
+                                        <span class="material-icons">cancel</span> Cancelar
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Relaciones -->
+                <div id="relation-modal" class="modal hidden">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 id="relation-modal-title">Relaciones de Adulto</h3>
+                            <button class="modal-close relation-modal-close"><span class="material-icons">close</span></button>
+                        </div>
+                        <form id="relation-form" class="form">
+                            <input type="hidden" id="relation-adulto-id">
+                            <div class="form-group">
+                                <label for="relation-medico">Doctor asignado</label>
+                                <select id="relation-medico">
+                                    <option value="">Sin médico</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Familiares asignados</label>
+                                <div id="relation-familiares" class="relation-checkbox-group"></div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">
+                                    <span class="material-icons">save</span> Guardar Relaciones
+                                </button>
+                                <button type="button" class="btn btn-secondary relation-modal-close-btn">
+                                    <span class="material-icons">cancel</span> Cancelar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Logs -->
+                <div id="logs-page" class="page hidden">
+                    <div class="page-header">
+                        <h2>Registro de Tomas</h2>
+                    </div>
+                    <div class="logs-filters">
+                        <input type="date" id="log-date-filter" class="form-control">
+                        <select id="log-status-filter" class="form-control">
+                            <option value="">Todos los estados</option>
+                            <option value="tomado">Tomado</option>
+                            <option value="omitido">Omitido</option>
+                            <option value="pendiente">Pendiente</option>
+                        </select>
+                    </div>
+                    <div id="logs-container" class="logs-container">
+                        <p class="empty-state">Cargando registro...</p>
+                    </div>
+                </div>
+
+                <!-- Notifications -->
+                <div id="notifications-page" class="page hidden">
+                    <div class="page-header">
+                        <h2>Notificaciones</h2>
+                    </div>
+                    <div id="notifications-container" class="notifications-container">
+                        <p class="empty-state">No hay notificaciones</p>
+                    </div>
+                </div>
+            </main>
+            </div>
+        </div>
+    </div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/whatsapp.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app_new_dashboards.js"></script>
+</body>
+</html>
